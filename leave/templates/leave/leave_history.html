@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+
+{% block title %}My leave history{% endblock %}
+
+{% block content %}
+<section class="card">
+    <div class="card-head">
+        <h1>My leave history</h1>
+        <a href="{% url 'apply_leave' %}" class="btn primary">+ New request</a>
+    </div>
+
+    {% if requests %}
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Type</th>
+                <th>From</th>
+                <th>To</th>
+                <th>Days</th>
+                <th>Status</th>
+                <th>Reviewed by</th>
+                <th>Note</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for r in requests %}
+            <tr>
+                <td>{{ r.get_leave_type_display }}</td>
+                <td>{{ r.start_date }}</td>
+                <td>{{ r.end_date }}</td>
+                <td>{{ r.duration_days }}</td>
+                <td><span class="badge {{ r.status|lower }}">{{ r.get_status_display }}</span></td>
+                <td>{{ r.reviewed_by.get_username|default:"—" }}</td>
+                <td>{{ r.decision_note|default:"—" }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+        <p class="empty">You haven't requested any leave yet.</p>
+    {% endif %}
+</section>
+{% endblock %}

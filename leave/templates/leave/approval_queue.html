@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+
+{% block title %}Approval queue{% endblock %}
+
+{% block content %}
+<section class="card">
+    <h1>Approval queue</h1>
+    <p class="subtle">Pending requests awaiting your decision.</p>
+
+    {% if pending %}
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Employee</th>
+                <th>Type</th>
+                <th>From</th>
+                <th>To</th>
+                <th>Days</th>
+                <th>Reason</th>
+                <th>Decision</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for r in pending %}
+            <tr>
+                <td>{{ r.employee.get_username }}</td>
+                <td>{{ r.get_leave_type_display }}</td>
+                <td>{{ r.start_date }}</td>
+                <td>{{ r.end_date }}</td>
+                <td>{{ r.duration_days }}</td>
+                <td>{{ r.reason|default:"—" }}</td>
+                <td>
+                    <form method="post" action="{% url 'review_request' r.pk %}" class="decision">
+                        {% csrf_token %}
+                        <input type="text" name="decision_note" placeholder="Optional note">
+                        <button type="submit" name="decision" value="APPROVED" class="btn approve">Approve</button>
+                        <button type="submit" name="decision" value="REJECTED" class="btn reject">Reject</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+        <p class="empty">🎉 Nothing to review — the queue is empty.</p>
+    {% endif %}
+</section>
+{% endblock %}
